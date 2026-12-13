@@ -87,6 +87,18 @@ test('collector passes finalized slot to block-time lookup and converts lamports
   assert.equal(r.chain.circulating,70);
   assert.equal(evaluate(r,t).action,'PASS');
 });
+test('a browser RPC restriction leaves CoinGecko visible and prevents a verdict or edit',async ctx=>{
+  ctx.mock.method(globalThis,'fetch',async(url,options)=>{
+    if(options.body)return {ok:false,status:403};
+    return {ok:true,json:async()=>[{id:'solana',symbol:'sol',last_updated:sample.cg.time,total_supply:90,circulating_supply:70}]};
+  });
+  const partial=await collect({showPartial:true});
+  assert.equal(partial.cg.total,90);
+  assert.equal(partial.chain,null);
+  assert.equal(evaluate(partial,t).action,'HOLD');
+  assert.equal(verifyClaim(partial,'circulating','594.33M',t).verdict,'HOLD');
+  await assert.rejects(collect(),/403/);
+});
 test('MCP initializes, lists one tool, verifies a claim and rejects broken arguments',()=>{
   const messages=[{method:'initialize',params:{protocolVersion:'2025-06-18'}},{method:'tools/list'},
     {method:'tools/call',params:{name:'audit_sol_supply',arguments:{field:'circulating',quantity:'639.19M'}}},

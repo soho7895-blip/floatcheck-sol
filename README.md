@@ -11,7 +11,7 @@ An editorial agent for SOL supply claims. It catches a mistake that two perfectl
 1. Open the demo on **Recorded pair**. Choose **Try a label mix-up**. The source check passes while the draft fails.
 2. Click **Recheck with 594.33M SOL**. Both sources support that rounded figure for this observation.
 3. Switch to **Test · Supply drift** and **Test · Stale source**. Review and hold decisions suppress the suggested edit. Export JSON to inspect the evidence.
-4. Switch to **Live network** to request a fresh pair. If either endpoint restricts browser requests, run the local server below. A failed request never silently falls back to the recording.
+4. Switch to **Live network** to request a fresh pair. The public Solana endpoint can reject browser requests with HTTP 403. In that case the hosted page shows the unverified CoinGecko observation, withholds the draft and offers no edit. For both live sources, run the local server below. A failed request never silently falls back to the recording.
 
 ## Run locally
 

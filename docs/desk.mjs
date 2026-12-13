@@ -20,7 +20,7 @@ async function read(mode){
   if(mode==='live'){
     const {collect}=await import('./collect.mjs');
     if(!liveRequest || Date.now()-liveRequest.time>=60000){
-      liveRequest={time:Date.now(),promise:collect()};
+      liveRequest={time:Date.now(),promise:collect({showPartial:true})};
     }
     return {mode,...record(await liveRequest.promise)};
   }
@@ -32,19 +32,21 @@ function redraw(){
   const {mode,source:s}=current;
   if(s)current={mode,...record(s,mode==='live'?Date.now():Date.parse(s.observed),claim)};
   const {audit:a,checked}=current;
+  const partial=hosted&&mode==='live'&&s?.cg&&!s.chain;
+  if(partial)a.why='Solana RPC unavailable. CoinGecko alone cannot verify a claim.';
   document.body.dataset.state=a.action;
   set('badge',a.action);set('decision',a.why);
   const label=mode==='live'?'LIVE':mode==='replay'?'RECORDED':'SIMULATED';
   set('time',label+'  /  '+checked.slice(0,10)+' '+time(checked)+' UTC');
   const pair=a.checks.length===2?s:null;
-  const c=pair?.chain,g=pair?.cg;
+  const c=pair?.chain,g=partial?s.cg:pair?.cg;
   const pct=c?c.circulating/c.total*100:0;
   set('slot',c?'Slot '+c.slot:'No slot');
   $('block').href='https://explorer.solana.com'+(c?'/block/'+c.slot:'');
   set('percent',c?pct.toFixed(2)+'%':'—');
   $('arc').setAttribute('stroke-dasharray',pct+' 100');
   set('float',amount(c?.circulating));set('locked',amount(c?.nonCirculating));
-  set('lag',c?a.gapSec+'s apart':'Waiting for data');
+  set('lag',c?a.gapSec+'s apart':partial?'Single source · unchecked':'Waiting for data');
   set('cgTime',time(g?.time));set('rpcTime',time(c?.time));
   for(const [i,key] of ['circulating','total'].entries()){
     const k=i?'T':'C',diff=a.checks[i];
@@ -59,19 +61,21 @@ function redraw(){
   const msg=current.claim;
   $('fix').hidden=!current.editor.replacement;
   if(!$('fix').hidden)set('fix','Recheck with '+current.editor.replacement+' SOL →');
-  if(msg){
+  if(partial){
+    set('verdict','To check both sources, clone the repository and run npm start locally. Recorded pair works here.');
+  }else if(msg){
     const bold=document.createElement('b');
     if(msg.verdict!=='SUPPORTED')bold.className='warn';
     bold.textContent=msg.verdict;
     $('verdict').replaceChildren(bold,msg.reason);
   }else set('verdict',s?hint:'Check the source connection, then retry.');
-  set('context',mode==='replay'?'Recorded pair · checked at capture time':mode==='live'?
+  set('context',partial?'Incomplete pair · market update '+g.time:mode==='replay'?'Recorded pair · checked at capture time':mode==='live'?
     'Live mode · sources refreshed at most once per minute':
     (mode==='stale'?'Simulation · CoinGecko timestamp moved back':'Simulation · circulating supply gap set to 30 bp'));
   set('meta',s?'Observed '+s.observed+' · '+label+' · SOL units, rounded for display.':'No pair returned.');
   set('raw',details());$('save').disabled=false;
   $('demo').disabled=!pair;
-  $('verify').querySelector('button').disabled=!s;
+  $('verify').querySelector('button').disabled=!pair;
 }
 async function run(){
   const id=++refreshId,mode=$('mode').value;
