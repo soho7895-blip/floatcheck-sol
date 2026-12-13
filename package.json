@@ -1,0 +1,16 @@
+{
+  "name": "floatcheck-sol",
+  "version": "1.0.0",
+  "description": "Evidence checks for SOL supply claims before publication",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "pages": "node scripts/pages.mjs",
+    "capture": "node agent.mjs capture",
+    "watch": "node agent.mjs watch",
+    "mcp": "node agent.mjs mcp"
+  }
+}

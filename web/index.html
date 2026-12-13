@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Verify a SOL supply claim against CoinGecko and finalized Solana data.">
+  <title>Floatcheck • SOL supply desk</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="desk.css">
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M2 9h31L26 16H2zm0 12h23l-7 7H2z"/><path d="M25 26l3 3 7-8" stroke="currentColor" fill="none" stroke-width="3"/></svg>Floatcheck</div>
+  <div class="source"><a href="https://www.coingecko.com/en/coins/solana" target="_blank" rel="noreferrer">Data provided by CoinGecko ↗</a><span>+</span><a href="https://solana.com/docs/rpc/http/getsupply" target="_blank" rel="noreferrer">Solana RPC ↗</a></div>
+</div></header>
+<main class="wrap">
+  <div class="heading"><div><div class="caption">SOLANA &nbsp;/&nbsp; RESEARCH DESK</div><h1>Supply check</h1></div>
+    <div class="controls">
+      <select id="mode" aria-label="Observation mode">
+        <option value="replay">Recorded pair</option><option value="live">Live network</option>
+        <option value="stale">Test · Stale source</option><option value="drift">Test · Supply drift</option>
+      </select>
+      <button class="dark" id="refresh">Run check <span aria-hidden="true">↻</span></button>
+    </div>
+  </div>
+  <section id="banner" role="status" aria-live="polite">
+    <span id="dot">●</span><b id="badge">CHECKING</b><span id="decision">Comparing source times and values…</span><span id="time"></span>
+  </section>
+  <div class="split">
+    <section class="graphic">
+      <div class="caprow"><span class="caption">01 &nbsp; / &nbsp; ON-CHAIN FLOAT</span><span id="slot"></span></div>
+      <div class="dial">
+        <svg viewBox="0 0 260 260" aria-hidden="true">
+          <circle class="track" cx="130" cy="130" r="108"/>
+          <circle id="arc" cx="130" cy="130" r="108" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 130 130)"/>
+          <circle class="ticks" cx="130" cy="130" r="124" pathLength="120"/>
+        </svg><div class="center"><strong id="percent">—</strong><span>in circulation</span></div>
+      </div>
+      <div class="legend"><span>Circulating</span><strong id="float">—</strong></div>
+      <div class="legend rest"><span>Non-circulating</span><strong id="locked">—</strong></div>
+    </section>
+    <div class="right">
+      <section class="sources">
+        <div class="caprow"><span class="caption">02 &nbsp; / &nbsp; SOURCE COMPARISON</span><span id="lag">—</span></div>
+        <table><thead><tr><th>Source / UTC</th><th>Circulating SOL</th><th>Total SOL</th></tr></thead>
+        <tbody>
+          <tr><th><a href="https://www.coingecko.com/en/coins/solana" target="_blank" rel="noreferrer">CoinGecko ↗</a><small id="cgTime"></small></th><td id="cgC">—</td><td id="cgT">—</td></tr>
+          <tr><th><a id="block" href="https://explorer.solana.com" target="_blank" rel="noreferrer">Solana ↗</a><small id="rpcTime"></small></th><td id="rpcC">—</td><td id="rpcT">—</td></tr>
+          <tr class="diff"><th>Difference <small>CoinGecko − Solana</small></th><td id="deltaC">—</td><td id="deltaT">—</td></tr>
+        </tbody></table>
+      </section>
+      <section class="claim">
+        <div class="caprow"><label class="caption" for="quantity">03 &nbsp; / &nbsp; CHECK A DRAFT FIGURE</label><button class="subtle" id="demo">Try a label mix-up ↗</button></div>
+        <form id="verify"><select id="field" aria-label="Claim type"><option value="circulating">Circulating</option><option value="total">Total</option></select>
+          <div class="amount"><input id="quantity" autocomplete="off" aria-label="SOL amount" required maxlength="32" placeholder="594.33M"><span>SOL</span></div>
+          <button type="submit" class="dark">Verify</button>
+        </form>
+        <p id="verdict" role="status">Paste a number from your draft. K, M and B are accepted.</p>
+        <button id="fix" class="subtle" hidden></button>
+      </section>
+    </div>
+  </div>
+  <div class="foot"><button id="more" aria-expanded="false" aria-controls="evidence">View evidence ↓</button>
+    <span id="context"></span><button id="save" disabled>Export JSON ↓</button></div>
+  <section id="evidence" hidden>
+    <h2>Evidence trail</h2><p id="meta"></p>
+    <p>The agent withholds stale comparisons after 5 minutes and flags a difference over 0.1% for review. Reporting times and definitions may differ. A gap alone does not establish a mint or burn.</p>
+    <pre id="raw"></pre>
+  </section>
+</main>
+<script type="module" src="desk.mjs"></script>
+</body></html>
